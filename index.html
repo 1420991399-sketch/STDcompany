@@ -1,0 +1,3844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海申拓达国际物流公司 - 智能物流管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #4a5568;
+            --light-gray: #f7fafc;
+            --medium-gray: #e2e8f0;
+            --dark-gray: #718096;
+            --text-color: #2d3748;
+            --text-light: #a0aec0;
+            --danger-color: #fc8181;
+            --warning-color: #f6ad55;
+            --info-color: #63b3ed;
+            --success-color: #68d391;
+            
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --card-shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.12);
+            --input-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --input-shadow-focus: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* 登录页面样式 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--primary-gradient);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+        }
+        
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            max-width: 460px;
+            padding: 48px;
+            animation: slideUp 0.6s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(40px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .logo-area {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .logo-icon {
+            background: var(--primary-gradient);
+            color: white;
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tagline {
+            color: var(--text-light);
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .login-title {
+            font-size: 24px;
+            margin-bottom: 32px;
+            text-align: center;
+            color: var(--text-color);
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .login-title::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: var(--input-shadow-focus);
+            transform: translateY(-2px);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-light);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.5);
+        }
+        
+        .login-btn:hover::before {
+            left: 100%;
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            color: var(--danger-color);
+            font-size: 14px;
+            margin-top: 12px;
+            display: none;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border-radius: 10px;
+            border-left: 4px solid var(--danger-color);
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .success-message {
+            color: var(--success-color);
+            font-size: 14px;
+            margin-top: 12px;
+            display: none;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+            border-radius: 10px;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .demo-credentials {
+            margin-top: 28px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--dark-gray);
+            border: 1px solid var(--medium-gray);
+        }
+        
+        .demo-credentials h4 {
+            margin-bottom: 14px;
+            color: var(--secondary-color);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .demo-credentials ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .demo-credentials li {
+            margin-bottom: 8px;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--medium-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .demo-credentials li:last-child {
+            border-bottom: none;
+        }
+        
+        .demo-credentials li i {
+            color: var(--primary-color);
+            font-size: 12px;
+        }
+        
+        .demo-credentials code {
+            background: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            color: var(--danger-color);
+            font-weight: 600;
+            font-size: 12px;
+            box-shadow: var(--input-shadow);
+        }
+        
+        /* 主系统样式 */
+        .system-container {
+            display: none;
+            height: 100vh;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+            padding: 0 32px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            position: relative;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-left: 20px;
+        }
+        
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 22px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header-logo i {
+            font-size: 28px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .current-date {
+            color: var(--text-light);
+            font-size: 14px;
+            padding-left: 24px;
+            border-left: 2px solid var(--medium-gray);
+            font-weight: 500;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .user-info:hover {
+            background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+            transform: translateY(-2px);
+            box-shadow: var(--input-shadow);
+        }
+        
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .logout-btn {
+            background: transparent;
+            border: 2px solid var(--medium-gray);
+            border-radius: 10px;
+            padding: 10px 20px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+            transform: translateY(-2px);
+            box-shadow: var(--input-shadow);
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 60px);
+            margin-top: 60px;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            padding: 14px 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-item.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-item i {
+            font-size: 16px;
+        }
+
+        .menu-text {
+            font-weight: 600;
+        }
+
+        .submenu {
+            list-style: none;
+            display: none;
+            background: white;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            padding: 12px;
+            z-index: 100;
+        }
+
+        .submenu.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .menu-item .submenu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 180px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .submenu-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .submenu-item:hover {
+            background: var(--light-gray);
+            color: var(--primary-color);
+        }
+
+        .submenu-item.active {
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .content-area {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-x: auto;
+            overflow-y: auto;
+            background: var(--light-gray);
+            min-width: 0;
+            width: 100%;
+        }
+        
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 1200px;
+        }
+        
+        .page-title small {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-light);
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: var(--input-shadow);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 32px 40px;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            min-width: 1200px;
+        }
+        
+        .card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-4px);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .card-title i {
+            font-size: 22px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .form-col {
+            flex: 1;
+            min-width: 350px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            margin-top: 24px;
+            border-radius: 12px;
+            box-shadow: var(--input-shadow);
+        }
+        
+        .data-table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .data-table thead {
+            background: var(--primary-gradient);
+        }
+        
+        .data-table th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        .data-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--medium-gray);
+            color: var(--text-color);
+        }
+        
+        .data-table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        .data-table tbody tr:hover {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            transform: scale(1.01);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-draft {
+            background: linear-gradient(135deg, #fefcbf 0%, #fbd38d 100%);
+            color: #744210;
+        }
+        
+        .status-submitted {
+            background: linear-gradient(135deg, #bee3f8 0%, #90cdf4 100%);
+            color: #2a4365;
+        }
+        
+        .status-booked {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+            color: #22543d;
+        }
+        
+        .status-completed {
+            background: linear-gradient(135deg, #e9d8fd 0%, #d6bcfa 100%);
+            color: #44337a;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success-gradient);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+        
+        .btn-info {
+            background: var(--warning-gradient);
+            color: white;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 14px 20px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: var(--input-shadow-focus);
+        }
+        
+        .search-btn {
+            padding: 14px 28px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+        
+        .stat-card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-6px);
+        }
+        
+        .stat-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-info h3 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-info p {
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .icon-revenue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .icon-shipment {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .icon-client {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .icon-profit {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 28px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-title i {
+            font-size: 20px;
+            color: var(--primary-color);
+        }
+        
+        .chart-placeholder {
+            height: 320px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        .notification-area {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+        
+        .notification {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 350px;
+            transform: translateX(450px);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        
+        .notification-success .notification-icon {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+            color: #22543d;
+        }
+        
+        .notification-error .notification-icon {
+            background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+            color: #742a1a;
+        }
+        
+        .notification-info .notification-icon {
+            background: linear-gradient(135deg, #bee3f8 0%, #90cdf4 100%);
+            color: #2a4365;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: var(--danger-color);
+            transform: rotate(90deg);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 28px;
+        }
+        
+        .pagination button {
+            padding: 10px 16px;
+            border: 2px solid var(--medium-gray);
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .pagination button:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-gradient);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .pagination button.active {
+            background: var(--primary-gradient);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 10px 16px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: var(--input-shadow-focus);
+        }
+        
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .menu-text, .user-name, .tagline, .current-date {
+                display: none;
+            }
+            
+            .header-logo span {
+                display: none;
+            }
+            
+            .form-col {
+                min-width: 100%;
+            }
+            
+            .stat-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="logo-area">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-ship"></i>
+                    </div>
+                    <div class="logo-text">申拓达物流</div>
+                </div>
+                <div class="tagline">SHENTUODA INTERNATIONAL LOGISTICS</div>
+            </div>
+            
+            <h2 class="login-title">智能物流管理系统</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">用户名</label>
+                    <input type="text" id="username" class="form-input" placeholder="请输入用户名" value="admin" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">密码</label>
+                    <input type="password" id="password" class="form-input" placeholder="请输入密码" value="123456" required>
+                </div>
+                
+                <div class="error-message" id="loginError">
+                    <i class="fas fa-exclamation-circle"></i> 用户名或密码错误！请检查您的输入。
+                </div>
+                <div class="success-message" id="loginSuccess">
+                    <i class="fas fa-check-circle"></i> 登录成功！正在跳转...
+                </div>
+                
+                <button type="submit" class="login-btn" id="loginButton">
+                    <span id="loginButtonText">
+                        <i class="fas fa-sign-in-alt"></i> 登录系统
+                    </span>
+                    <span id="loginButtonSpinner" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> 登录中...
+                    </span>
+                </button>
+            </form>
+            
+            <div class="demo-credentials">
+                <h4><i class="fas fa-key"></i> 演示账号：</h4>
+                <ul>
+                    <li>
+                        <i class="fas fa-user-shield"></i>
+                        管理员账号: <code>admin</code> / <code>123456</code>
+                    </li>
+                    <li>
+                        <i class="fas fa-user"></i>
+                        操作员账号: <code>user</code> / <code>123456</code>
+                    </li>
+                    <li>
+                        <i class="fas fa-calculator"></i>
+                        财务账号: <code>finance</code> / <code>123456</code>
+                    </li>
+                </ul>
+                <p style="margin-top: 12px; font-size: 12px; color: #718096;">
+                    <i class="fas fa-info-circle"></i> 提示：点击登录按钮后，系统将模拟登录过程
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主系统页面 -->
+    <div class="system-container" id="systemContainer">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-left">
+                <div class="header-logo">
+                    <i class="fas fa-ship"></i>
+                    <span>申拓达智能物流系统</span>
+                </div>
+                <div class="current-date" id="currentDate">
+                    <i class="far fa-calendar-alt"></i> 2026年2月23日 星期一
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-name" id="userName">管理员</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </button>
+            </div>
+        </header>
+        
+        <!-- 主体内容 -->
+        <div class="main-content">
+            <!-- 顶部导航菜单 -->
+            <nav class="sidebar">
+                <ul class="sidebar-menu" id="sidebarMenu">
+                    <li class="menu-item active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="menu-text">工作台</span>
+                    </li>
+
+                    <li class="menu-item" data-page="seaExport">
+                        <i class="fas fa-ship"></i>
+                        <span class="menu-text">海运出口</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                        <ul class="submenu" id="seaExportSubmenu">
+                            <li class="submenu-item active" data-page="seaExportBooking">委托单预录</li>
+                            <li class="submenu-item" data-page="seaExportList">业务列表</li>
+                            <li class="submenu-item" data-page="seaExportTrack">业务跟踪</li>
+                        </ul>
+                    </li>
+
+                    <li class="menu-item" data-page="finance">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="menu-text">财务管理</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                        <ul class="submenu" id="financeSubmenu">
+                            <li class="submenu-item" data-page="financeCost">费用录入</li>
+                            <li class="submenu-item" data-page="financeInvoice">发票管理</li>
+                            <li class="submenu-item" data-page="financeReceivables">应收管理</li>
+                            <li class="submenu-item" data-page="financePayables">应付管理</li>
+                            <li class="submenu-item" data-page="financeWriteoff">销账对账</li>
+                            <li class="submenu-item" data-page="financeReport">财务报表</li>
+                        </ul>
+                    </li>
+
+                    <li class="menu-item" data-page="statistics">
+                        <i class="fas fa-chart-bar"></i>
+                        <span class="menu-text">统计管理</span>
+                    </li>
+
+                    <li class="menu-item" data-page="hsCode">
+                        <i class="fas fa-search"></i>
+                        <span class="menu-text">HS编码查询</span>
+                    </li>
+
+                    <li class="menu-item" data-page="system">
+                        <i class="fas fa-cog"></i>
+                        <span class="menu-text">系统管理</span>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                        <ul class="submenu" id="systemSubmenu">
+                            <li class="submenu-item" data-page="systemUser">用户管理</li>
+                            <li class="submenu-item" data-page="systemCode">基础代码</li>
+                            <li class="submenu-item" data-page="systemLog">系统日志</li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 内容区域 -->
+            <main class="content-area" id="contentArea">
+                <!-- 工作台页面 -->
+                <div class="page-content" id="dashboardPage">
+                    <h1 class="page-title">
+                        工作台
+                        <small><i class="fas fa-clock"></i> 欢迎使用申拓达智能物流系统</small>
+                    </h1>
+                    
+                    <div class="stat-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-revenue">
+                                <i class="fas fa-yen-sign"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>¥ 2,847,600</h3>
+                                <p>本月营收</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon icon-shipment">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>187</h3>
+                                <p>本月业务量</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon icon-client">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>42</h3>
+                                <p>活跃客户</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon icon-profit">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>¥ 427,140</h3>
+                                <p>本月利润</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="chart-container">
+                            <h3 class="chart-title">
+                                <i class="fas fa-chart-area"></i> 本月业务量趋势
+                            </h3>
+                            <canvas id="businessChart" height="300"></canvas>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h3 class="chart-title">
+                                <i class="fas fa-tasks"></i> 待办事项
+                            </h3>
+                            <div style="margin-top: 20px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 2px solid var(--light-gray); transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%)'" onmouseout="this.style.background='transparent'">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-color);">
+                                            <i class="fas fa-file-alt" style="color: var(--primary-color); margin-right: 8px;"></i>审核委托单
+                                        </div>
+                                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">3 个待审核</div>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="handleTodo('审核委托单')">处理</button>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 2px solid var(--light-gray); transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%)'" onmouseout="this.style.background='transparent'">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-color);">
+                                            <i class="fas fa-dollar-sign" style="color: var(--success-color); margin-right: 8px;"></i>费用确认
+                                        </div>
+                                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">5 个待确认</div>
+                                    </div>
+                                    <button class="btn btn-success" onclick="handleTodo('费用确认')">处理</button>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 2px solid var(--light-gray); transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%)'" onmouseout="this.style.background='transparent'">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-color);">
+                                            <i class="fas fa-file-invoice" style="color: var(--warning-color); margin-right: 8px;"></i>发票开具
+                                        </div>
+                                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">8 个待开票</div>
+                                    </div>
+                                    <button class="btn btn-info" onclick="handleTodo('发票开具')">处理</button>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%)'" onmouseout="this.style.background='transparent'">
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--text-color);">
+                                            <i class="fas fa-database" style="color: var(--info-color); margin-right: 8px;"></i>HS编码维护
+                                        </div>
+                                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">12 个待更新</div>
+                                    </div>
+                                    <button class="btn btn-secondary" onclick="handleTodo('HS编码维护')">处理</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="margin-top: 28px;">
+                        <h3 class="card-title"><i class="fas fa-history"></i> 最近业务</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>业务编号</th>
+                                        <th>客户名称</th>
+                                        <th>起运港</th>
+                                        <th>目的港</th>
+                                        <th>船名/航次</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentBusinessTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 海运出口委托单预录页面 -->
+                <div class="page-content" id="seaExportBookingPage" style="display: none;">
+                    <h1 class="page-title">
+                        海运出口委托单预录
+                        <small><i class="fas fa-edit"></i> 新建委托单</small>
+                    </h1>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-file-alt"></i> 基本信息</h3>
+                        
+                        <form id="bookingForm">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">业务编号 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" class="form-input" id="businessNo" value="SHSH-20260223-001" readonly>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">所属公司 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="company">
+                                        <option value="HY">上海申拓达国际物流有限公司</option>
+                                        <option value="SH">申拓达上海分公司</option>
+                                        <option value="NB">申拓达宁波分公司</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">接单人</label>
+                                    <input type="text" class="form-input" id="operator" value="TONY" readonly>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">起运港 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="pol" required>
+                                        <option value="">请选择起运港</option>
+                                        <option value="SHANGHAI">上海港</option>
+                                        <option value="NINGBO">宁波港</option>
+                                        <option value="QINGDAO">青岛港</option>
+                                        <option value="XINGANG">天津新港</option>
+                                        <option value="SHEKOU">深圳蛇口港</option>
+                                        <option value="GUANGZHOU">广州港</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">目的港 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="pod" required>
+                                        <option value="">请选择目的港</option>
+                                        <option value="LOS ANGELES">洛杉矶港 (LOS ANGELES)</option>
+                                        <option value="LONG BEACH">长滩港 (LONG BEACH)</option>
+                                        <option value="NEW YORK">纽约港 (NEW YORK)</option>
+                                        <option value="ROTTERDAM">鹿特丹港 (ROTTERDAM)</option>
+                                        <option value="HAMBURG">汉堡港 (HAMBURG)</option>
+                                        <option value="ANTWERP">安特卫普港 (ANTWERP)</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">船公司 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="shipCompany" required>
+                                        <option value="">请选择船公司</option>
+                                        <option value="MAERSK">马士基航运 (MAERSK)</option>
+                                        <option value="MSC">地中海航运 (MSC)</option>
+                                        <option value="COSCO">中远海运 (COSCO)</option>
+                                        <option value="CMA">达飞轮船 (CMA CGM)</option>
+                                        <option value="ONE">海洋网联船务 (ONE)</option>
+                                        <option value="HAPAG">赫伯罗特 (HAPAG-LLOYD)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">船名/航次</label>
+                                    <input type="text" class="form-input" id="voyage" placeholder="例如：EVER GIVEN/012E">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">ETD (预计开航日) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="etd" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">ETA (预计到港日)</label>
+                                    <input type="date" class="form-input" id="eta">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">发货人 (Shipper) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" class="form-input" id="shipper" placeholder="请输入发货人名称" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">收货人 (Consignee)</label>
+                                    <input type="text" class="form-input" id="consignee" placeholder="请输入收货人名称">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">通知人 (Notify Party)</label>
+                                    <input type="text" class="form-input" id="notify" placeholder="请输入通知人名称">
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 36px 0; border-top: 2px solid var(--light-gray); padding-top: 28px;">
+                                <h3 class="card-title"><i class="fas fa-boxes"></i> 货物信息</h3>
+                                
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label class="form-label">货物描述 <span style="color: var(--danger-color);">*</span></label>
+                                        <input type="text" class="form-input" id="cargoDesc" placeholder="请输入货物描述" required>
+                                    </div>
+                                    <div class="form-col">
+                                        <label class="form-label">包装类型 <span style="color: var(--danger-color);">*</span></label>
+                                        <select class="form-input" id="packageType" required>
+                                            <option value="CARTON">纸箱 (CARTON)</option>
+                                            <option value="PALLET">托盘 (PALLET)</option>
+                                            <option value="DRUM">桶 (DRUM)</option>
+                                            <option value="BAG">袋 (BAG)</option>
+                                            <option value="CRATE">木箱 (CRATE)</option>
+                                            <option value="BUNDLE">捆扎 (BUNDLE)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-col">
+                                        <label class="form-label">总件数 <span style="color: var(--danger-color);">*</span></label>
+                                        <input type="number" class="form-input" id="totalPackages" placeholder="请输入总件数" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label class="form-label">总毛重 (KGS) <span style="color: var(--danger-color);">*</span></label>
+                                        <input type="number" class="form-input" id="totalWeight" placeholder="请输入总毛重" required>
+                                    </div>
+                                    <div class="form-col">
+                                        <label class="form-label">总体积 (CBM) <span style="color: var(--danger-color);">*</span></label>
+                                        <input type="number" step="0.01" class="form-input" id="totalVolume" placeholder="请输入总体积" required>
+                                    </div>
+                                    <div class="form-col">
+                                        <label class="form-label">集装箱数量 <span style="color: var(--danger-color);">*</span></label>
+                                        <input type="number" class="form-input" id="containerQty" placeholder="请输入集装箱数量" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <label class="form-label">集装箱类型 <span style="color: var(--danger-color);">*</span></label>
+                                        <select class="form-input" id="containerType" required>
+                                            <option value="20GP">20英尺普通箱 (20GP)</option>
+                                            <option value="40GP">40英尺普通箱 (40GP)</option>
+                                            <option value="40HQ">40英尺高箱 (40HQ)</option>
+                                            <option value="45HQ">45英尺高箱 (45HQ)</option>
+                                            <option value="20RF">20英尺冷藏箱 (20RF)</option>
+                                            <option value="40RF">40英尺冷藏箱 (40RF)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-col">
+                                        <label class="form-label">HS编码</label>
+                                        <div style="display: flex; gap: 10px;">
+                                            <input type="text" class="form-input" id="hsCode" placeholder="请输入商品名称或HS编码">
+                                            <button type="button" class="btn btn-info" onclick="searchHSCode()">
+                                                <i class="fas fa-search"></i> 查询
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-col" style="flex: 2;">
+                                        <label class="form-label">备注信息</label>
+                                        <textarea class="form-input" id="remarks" rows="3" placeholder="请输入备注信息（选填）" style="resize: vertical;"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 16px; margin-top: 36px;">
+                                <button type="button" class="btn btn-primary" onclick="saveBooking()">
+                                    <i class="fas fa-save"></i> 保存草稿
+                                </button>
+                                <button type="button" class="btn btn-success" onclick="submitBooking()">
+                                    <i class="fas fa-paper-plane"></i> 提交审核
+                                </button>
+                                <button type="button" class="btn btn-info" onclick="generateBookingPDF()">
+                                    <i class="fas fa-file-pdf"></i> 生成委托书
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="copyHistory()">
+                                    <i class="fas fa-copy"></i> 复制历史业务
+                                </button>
+                                <button type="button" class="btn btn-danger" onclick="resetBookingForm()">
+                                    <i class="fas fa-redo"></i> 重置表单
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 海运出口业务列表页面 -->
+                <div class="page-content" id="seaExportListPage" style="display: none;">
+                    <h1 class="page-title">
+                        海运出口业务列表
+                        <small><i class="fas fa-list"></i> 管理所有业务</small>
+                    </h1>
+                    
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 class="card-title" style="margin-bottom: 0;">
+                                <i class="fas fa-filter"></i> 筛选与搜索
+                            </h3>
+                            <button class="btn btn-primary" onclick="showBookingModal()">
+                                <i class="fas fa-plus"></i> 新增委托单
+                            </button>
+                        </div>
+                        
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="listSearchInput" placeholder="请输入业务编号、客户名称或船名...">
+                            <select class="filter-select" id="statusFilter">
+                                <option value="">全部状态</option>
+                                <option value="草稿">草稿</option>
+                                <option value="已提交">已提交</option>
+                                <option value="已订舱">已订舱</option>
+                                <option value="报关中">报关中</option>
+                                <option value="已完成">已完成</option>
+                            </select>
+                            <select class="filter-select" id="polFilter">
+                                <option value="">全部起运港</option>
+                                <option value="上海港">上海港</option>
+                                <option value="宁波港">宁波港</option>
+                                <option value="青岛港">青岛港</option>
+                                <option value="天津新港">天津新港</option>
+                                <option value="深圳蛇口港">深圳蛇口港</option>
+                            </select>
+                            <button class="search-btn" onclick="searchBusinessList()">
+                                <i class="fas fa-search"></i> 搜索
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetBusinessListSearch()">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>业务编号</th>
+                                        <th>客户名称</th>
+                                        <th>起运港</th>
+                                        <th>目的港</th>
+                                        <th>船名/航次</th>
+                                        <th>ETD</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="businessListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="pagination" id="pagination">
+                            <!-- 动态生成分页 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- HS编码查询页面 -->
+                <div class="page-content" id="hsCodePage" style="display: none;">
+                    <h1 class="page-title">
+                        HS编码查询目录
+                        <small><i class="fas fa-database"></i> 海关编码查询</small>
+                    </h1>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-search"></i> 智能查询</h3>
+                        
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="hsSearchInput" placeholder="请输入商品名称、HS编码或关键词...">
+                            <select class="filter-select" id="hsCategoryFilter">
+                                <option value="">全部类别</option>
+                                <option value="84">第84章 机械设备</option>
+                                <option value="85">第85章 电气设备</option>
+                                <option value="87">第87章 车辆</option>
+                                <option value="94">第94章 家具</option>
+                                <option value="61">第61章 服装</option>
+                                <option value="95">第95章 玩具</option>
+                            </select>
+                            <button class="search-btn" onclick="searchHSCodeList()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetHSSearch()">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>HS编码</th>
+                                        <th>商品描述</th>
+                                        <th>申报要素</th>
+                                        <th>进口税率</th>
+                                        <th>出口退税率</th>
+                                        <th>监管条件</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hsCodeTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 财务管理-费用录入页面 -->
+                <div class="page-content" id="financeCostPage" style="display: none;">
+                    <h1 class="page-title">
+                        费用录入
+                        <small><i class="fas fa-calculator"></i> 财务费用管理</small>
+                    </h1>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-plus-circle"></i> 新增费用记录</h3>
+                        
+                        <form id="costForm">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">业务编号 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="costBusinessNo" required>
+                                        <option value="">请选择业务编号</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">费用类型 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="costType" required>
+                                        <option value="">请选择费用类型</option>
+                                        <option value="海运费">海运费</option>
+                                        <option value="港杂费">港杂费</option>
+                                        <option value="报关费">报关费</option>
+                                        <option value="提单费">提单费</option>
+                                        <option value="THC费">THC费</option>
+                                        <option value="其他费用">其他费用</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">金额 (CNY) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="number" step="0.01" class="form-input" id="costAmount" placeholder="请输入金额" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">币种</label>
+                                    <select class="form-input" id="costCurrency">
+                                        <option value="CNY">人民币 (CNY)</option>
+                                        <option value="USD">美元 (USD)</option>
+                                        <option value="EUR">欧元 (EUR)</option>
+                                        <option value="JPY">日元 (JPY)</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">费用日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="costDate" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">供应商/服务商</label>
+                                    <input type="text" class="form-input" id="costProvider" placeholder="请输入供应商名称">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-col" style="flex: 2;">
+                                    <label class="form-label">备注说明</label>
+                                    <textarea class="form-input" id="costRemarks" rows="3" placeholder="请输入备注说明" style="resize: vertical;"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                                <button type="button" class="btn btn-primary" onclick="saveCost()">
+                                    <i class="fas fa-save"></i> 保存费用
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetCostForm()">
+                                    <i class="fas fa-redo"></i> 重置表单
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-list"></i> 费用记录列表</h3>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>业务编号</th>
+                                        <th>费用类型</th>
+                                        <th>金额</th>
+                                        <th>币种</th>
+                                        <th>费用日期</th>
+                                        <th>供应商</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="costListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务管理-发票管理页面 -->
+                <div class="page-content" id="financeInvoicePage" style="display: none;">
+                    <h1 class="page-title">
+                        发票管理
+                        <small><i class="fas fa-file-invoice"></i> 发票开具与管理</small>
+                    </h1>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-plus-circle"></i> 开具新发票</h3>
+
+                        <form id="invoiceForm">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">业务编号 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="invoiceBusinessNo" required>
+                                        <option value="">请选择业务编号</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">发票类型 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="invoiceType" required>
+                                        <option value="">请选择发票类型</option>
+                                        <option value="增值税专用发票">增值税专用发票</option>
+                                        <option value="增值税普通发票">增值税普通发票</option>
+                                        <option value="电子发票">电子发票</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">开票金额 (CNY) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="number" step="0.01" class="form-input" id="invoiceAmount" placeholder="请输入开票金额" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">发票抬头 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" class="form-input" id="invoiceTitle" placeholder="请输入发票抬头" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">税号</label>
+                                    <input type="text" class="form-input" id="invoiceTaxNo" placeholder="请输入税号">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">开票日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="invoiceDate" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-col" style="flex: 2;">
+                                    <label class="form-label">发票备注</label>
+                                    <textarea class="form-input" id="invoiceRemarks" rows="2" placeholder="请输入发票备注" style="resize: vertical;"></textarea>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                                <button type="button" class="btn btn-primary" onclick="saveInvoice()">
+                                    <i class="fas fa-save"></i> 保存发票
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetInvoiceForm()">
+                                    <i class="fas fa-redo"></i> 重置表单
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-list"></i> 发票列表</h3>
+
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="invoiceSearchInput" placeholder="搜索发票号、抬头...">
+                            <select class="filter-select" id="invoiceStatusFilter">
+                                <option value="">全部状态</option>
+                                <option value="未开具">未开具</option>
+                                <option value="已开具">已开具</option>
+                                <option value="已作废">已作废</option>
+                            </select>
+                            <button class="search-btn" onclick="searchInvoices()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetInvoiceSearch()">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>发票号</th>
+                                        <th>业务编号</th>
+                                        <th>发票类型</th>
+                                        <th>抬头</th>
+                                        <th>金额</th>
+                                        <th>开票日期</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoiceListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务管理-应收账单管理页面 -->
+                <div class="page-content" id="financeReceivablesPage" style="display: none;">
+                    <h1 class="page-title">
+                        应收账单管理
+                        <small><i class="fas fa-hand-holding-usd"></i> 客户应收账款</small>
+                    </h1>
+
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 class="card-title" style="margin-bottom: 0;">
+                                <i class="fas fa-chart-pie"></i> 应收概览
+                            </h3>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px;">
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">应收总额</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 568,420.00</div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">已收金额</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 325,680.00</div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">未收金额</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 242,740.00</div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">本月回款</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 87,520.00</div>
+                            </div>
+                        </div>
+
+                        <h3 class="card-title"><i class="fas fa-plus-circle"></i> 新增应收账款</h3>
+
+                        <form id="receivableForm">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">业务编号 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="receivableBusinessNo" required>
+                                        <option value="">请选择业务编号</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">客户名称 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" class="form-input" id="receivableClient" placeholder="请输入客户名称" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">应收金额 (CNY) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="number" step="0.01" class="form-input" id="receivableAmount" placeholder="请输入应收金额" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">账单日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="receivableDate" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">到期日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="receivableDueDate" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">付款方式</label>
+                                    <select class="form-input" id="receivablePaymentMethod">
+                                        <option value="电汇">电汇</option>
+                                        <option value="现金">现金</option>
+                                        <option value="支票">支票</option>
+                                        <option value="网银">网银</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                                <button type="button" class="btn btn-primary" onclick="saveReceivable()">
+                                    <i class="fas fa-save"></i> 保存应收
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetReceivableForm()">
+                                    <i class="fas fa-redo"></i> 重置表单
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-list"></i> 应收账单列表</h3>
+
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="receivableSearchInput" placeholder="搜索客户、业务编号...">
+                            <select class="filter-select" id="receivableStatusFilter">
+                                <option value="">全部状态</option>
+                                <option value="未收款">未收款</option>
+                                <option value="部分收款">部分收款</option>
+                                <option value="已结清">已结清</option>
+                            </select>
+                            <button class="search-btn" onclick="searchReceivables()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetReceivableSearch()">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>账单号</th>
+                                        <th>业务编号</th>
+                                        <th>客户名称</th>
+                                        <th>应收金额</th>
+                                        <th>已收金额</th>
+                                        <th>未收金额</th>
+                                        <th>到期日期</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receivableListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务管理-应付账单管理页面 -->
+                <div class="page-content" id="financePayablesPage" style="display: none;">
+                    <h1 class="page-title">
+                        应付账单管理
+                        <small><i class="fas fa-money-bill-wave"></i> 供应商应付款项</small>
+                    </h1>
+
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 class="card-title" style="margin-bottom: 0;">
+                                <i class="fas fa-chart-pie"></i> 应付概览
+                            </h3>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px;">
+                            <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">应付总额</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 385,760.00</div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">已付金额</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 198,450.00</div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">未付金额</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 187,310.00</div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 24px; border-radius: 16px; color: white;">
+                                <div style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">本月支付</div>
+                                <div style="font-size: 28px; font-weight: 700;">¥ 65,230.00</div>
+                            </div>
+                        </div>
+
+                        <h3 class="card-title"><i class="fas fa-plus-circle"></i> 新增应付账款</h3>
+
+                        <form id="payableForm">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">业务编号 <span style="color: var(--danger-color);">*</span></label>
+                                    <select class="form-input" id="payableBusinessNo" required>
+                                        <option value="">请选择业务编号</option>
+                                    </select>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">供应商名称 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" class="form-input" id="payableSupplier" placeholder="请输入供应商名称" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">应付金额 (CNY) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="number" step="0.01" class="form-input" id="payableAmount" placeholder="请输入应付金额" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">账单日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="payableDate" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">到期日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="payableDueDate" required>
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">付款方式</label>
+                                    <select class="form-input" id="payablePaymentMethod">
+                                        <option value="电汇">电汇</option>
+                                        <option value="现金">现金</option>
+                                        <option value="支票">支票</option>
+                                        <option value="网银">网银</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                                <button type="button" class="btn btn-primary" onclick="savePayable()">
+                                    <i class="fas fa-save"></i> 保存应付
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetPayableForm()">
+                                    <i class="fas fa-redo"></i> 重置表单
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-list"></i> 应付账单列表</h3>
+
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="payableSearchInput" placeholder="搜索供应商、业务编号...">
+                            <select class="filter-select" id="payableStatusFilter">
+                                <option value="">全部状态</option>
+                                <option value="未付款">未付款</option>
+                                <option value="部分付款">部分付款</option>
+                                <option value="已结清">已结清</option>
+                            </select>
+                            <button class="search-btn" onclick="searchPayables()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetPayableSearch()">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>账单号</th>
+                                        <th>业务编号</th>
+                                        <th>供应商名称</th>
+                                        <th>应付金额</th>
+                                        <th>已付金额</th>
+                                        <th>未付金额</th>
+                                        <th>到期日期</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payableListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务管理-销账对账页面 -->
+                <div class="page-content" id="financeWriteoffPage" style="display: none;">
+                    <h1 class="page-title">
+                        销账对账管理
+                        <small><i class="fas fa-check-double"></i> 应收应付销账处理</small>
+                    </h1>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-exchange-alt"></i> 应收销账</h3>
+
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="receivableWriteoffSearch" placeholder="搜索应收账单号或客户名称...">
+                            <button class="search-btn" onclick="searchReceivablesForWriteoff()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                        </div>
+
+                        <div class="table-container" style="margin-top: 20px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAllReceivables" onchange="toggleAllReceivables()">
+                                        </th>
+                                        <th>账单号</th>
+                                        <th>客户名称</th>
+                                        <th>应收金额</th>
+                                        <th>已收金额</th>
+                                        <th>未收金额</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receivableWriteoffTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 24px; padding: 24px; background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border-radius: 12px;">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">本次销账金额 (CNY) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="number" step="0.01" class="form-input" id="writeoffReceivableAmount" placeholder="请输入销账金额">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">收款日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="writeoffReceivableDate">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">收款方式</label>
+                                    <select class="form-input" id="writeoffReceivableMethod">
+                                        <option value="电汇">电汇</option>
+                                        <option value="现金">现金</option>
+                                        <option value="支票">支票</option>
+                                        <option value="网银">网银</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-col" style="flex: 2;">
+                                    <label class="form-label">收款备注</label>
+                                    <textarea class="form-input" id="writeoffReceivableRemarks" rows="2" placeholder="请输入收款备注"></textarea>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 16px; margin-top: 16px;">
+                                <button type="button" class="btn btn-success" onclick="executeReceivableWriteoff()">
+                                    <i class="fas fa-check"></i> 确认销账
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetReceivableWriteoff()">
+                                    <i class="fas fa-redo"></i> 重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-exchange-alt"></i> 应付销账</h3>
+
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="payableWriteoffSearch" placeholder="搜索应付账单号或供应商名称...">
+                            <button class="search-btn" onclick="searchPayablesForWriteoff()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                        </div>
+
+                        <div class="table-container" style="margin-top: 20px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAllPayables" onchange="toggleAllPayables()">
+                                        </th>
+                                        <th>账单号</th>
+                                        <th>供应商名称</th>
+                                        <th>应付金额</th>
+                                        <th>已付金额</th>
+                                        <th>未付金额</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="payableWriteoffTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 24px; padding: 24px; background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border-radius: 12px;">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <label class="form-label">本次销账金额 (CNY) <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="number" step="0.01" class="form-input" id="writeoffPayableAmount" placeholder="请输入销账金额">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">付款日期 <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="date" class="form-input" id="writeoffPayableDate">
+                                </div>
+                                <div class="form-col">
+                                    <label class="form-label">付款方式</label>
+                                    <select class="form-input" id="writeoffPayableMethod">
+                                        <option value="电汇">电汇</option>
+                                        <option value="现金">现金</option>
+                                        <option value="支票">支票</option>
+                                        <option value="网银">网银</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-col" style="flex: 2;">
+                                    <label class="form-label">付款备注</label>
+                                    <textarea class="form-input" id="writeoffPayableRemarks" rows="2" placeholder="请输入付款备注"></textarea>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 16px; margin-top: 16px;">
+                                <button type="button" class="btn btn-danger" onclick="executePayableWriteoff()">
+                                    <i class="fas fa-check"></i> 确认付款
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetPayableWriteoff()">
+                                    <i class="fas fa-redo"></i> 重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-history"></i> 销账记录</h3>
+
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="writeoffHistorySearch" placeholder="搜索销账记录...">
+                            <select class="filter-select" id="writeoffTypeFilter">
+                                <option value="">全部类型</option>
+                                <option value="应收销账">应收销账</option>
+                                <option value="应付销账">应付销账</option>
+                            </select>
+                            <button class="search-btn" onclick="searchWriteoffHistory()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>账单号</th>
+                                        <th>类型</th>
+                                        <th>对方名称</th>
+                                        <th>销账金额</th>
+                                        <th>日期</th>
+                                        <th>方式</th>
+                                        <th>备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="writeoffHistoryTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 财务管理-财务报表页面 -->
+                <div class="page-content" id="financeReportPage" style="display: none;">
+                    <h1 class="page-title">
+                        财务报表
+                        <small><i class="fas fa-chart-line"></i> 财务数据分析</small>
+                    </h1>
+
+                    <div class="dashboard-grid">
+                        <div class="chart-container">
+                            <h3 class="chart-title">
+                                <i class="fas fa-chart-area"></i> 收入趋势图
+                            </h3>
+                            <canvas id="revenueChart" height="300"></canvas>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3 class="chart-title">
+                                <i class="fas fa-chart-pie"></i> 费用分布
+                            </h3>
+                            <canvas id="expenseChart" height="300"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="chart-container">
+                            <h3 class="chart-title">
+                                <i class="fas fa-chart-bar"></i> 应收应付对比
+                            </h3>
+                            <canvas id="receivablePayableChart" height="300"></canvas>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3 class="chart-title">
+                                <i class="fas fa-tasks"></i> 月度收支统计
+                            </h3>
+                            <div style="padding: 20px;">
+                                <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--medium-gray);">
+                                    <span>本月收入</span>
+                                    <span style="color: var(--success-color); font-weight: 700;">¥ 284,760.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--medium-gray);">
+                                    <span>本月支出</span>
+                                    <span style="color: var(--danger-color); font-weight: 700;">¥ 198,450.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--medium-gray);">
+                                    <span>本月利润</span>
+                                    <span style="color: var(--primary-color); font-weight: 700;">¥ 86,310.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 12px 0;">
+                                    <span>利润率</span>
+                                    <span style="color: var(--info-color); font-weight: 700;">30.31%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-table"></i> 财务汇总表</h3>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>项目</th>
+                                        <th>本期</th>
+                                        <th>上期</th>
+                                        <th>环比</th>
+                                        <th>同比</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>营业收入</td>
+                                        <td style="font-weight: 700;">¥ 284,760.00</td>
+                                        <td>¥ 256,340.00</td>
+                                        <td style="color: var(--success-color);">+11.09%</td>
+                                        <td style="color: var(--success-color);">+15.23%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>营业成本</td>
+                                        <td style="font-weight: 700;">¥ 198,450.00</td>
+                                        <td>¥ 185,670.00</td>
+                                        <td style="color: var(--danger-color);">+6.88%</td>
+                                        <td style="color: var(--success-color);">+8.45%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>营业利润</td>
+                                        <td style="font-weight: 700; color: var(--primary-color);">¥ 86,310.00</td>
+                                        <td>¥ 70,670.00</td>
+                                        <td style="color: var(--success-color);">+22.12%</td>
+                                        <td style="color: var(--success-color);">+28.56%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>应收账款余额</td>
+                                        <td style="font-weight: 700;">¥ 242,740.00</td>
+                                        <td>¥ 218,950.00</td>
+                                        <td style="color: var(--danger-color);">+10.87%</td>
+                                        <td style="color: var(--success-color);">+5.34%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>应付账款余额</td>
+                                        <td style="font-weight: 700;">¥ 187,310.00</td>
+                                        <td>¥ 175,680.00</td>
+                                        <td style="color: var(--danger-color);">+6.62%</td>
+                                        <td style="color: var(--success-color);">+7.89%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系统管理-用户管理页面 -->
+                <div class="page-content" id="systemUserPage" style="display: none;">
+                    <h1 class="page-title">
+                        用户管理
+                        <small><i class="fas fa-users-cog"></i> 系统用户管理</small>
+                    </h1>
+                    
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 class="card-title" style="margin-bottom: 0;">
+                                <i class="fas fa-user-plus"></i> 用户列表
+                            </h3>
+                            <button class="btn btn-primary" onclick="showUserModal()">
+                                <i class="fas fa-plus"></i> 新增用户
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>用户ID</th>
+                                        <th>用户名</th>
+                                        <th>姓名</th>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>最后登录时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 系统管理-系统日志页面 -->
+                <div class="page-content" id="systemLogPage" style="display: none;">
+                    <h1 class="page-title">
+                        系统日志
+                        <small><i class="fas fa-history"></i> 操作日志记录</small>
+                    </h1>
+                    
+                    <div class="card">
+                        <div class="search-box">
+                            <input type="text" class="search-input" id="logSearchInput" placeholder="请输入用户名或操作内容...">
+                            <select class="filter-select" id="logTypeFilter">
+                                <option value="">全部类型</option>
+                                <option value="登录">登录</option>
+                                <option value="操作">操作</option>
+                                <option value="系统">系统</option>
+                            </select>
+                            <input type="date" class="search-input" id="logDateFilter" style="flex: 0 0 auto; width: 160px;">
+                            <button class="search-btn" onclick="searchLogs()">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetLogSearch()">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>时间</th>
+                                        <th>用户</th>
+                                        <th>类型</th>
+                                        <th>操作内容</th>
+                                        <th>IP地址</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logListTable">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 其他页面内容（简略） -->
+                <div class="page-content" id="otherPages" style="display: none;">
+                    <h1 class="page-title" id="otherPageTitle">页面标题</h1>
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-info-circle"></i> 功能说明</h3>
+                        <div style="text-align: center; padding: 60px 20px;">
+                            <i class="fas fa-tools" style="font-size: 80px; color: var(--primary-color); margin-bottom: 24px;"></i>
+                            <p style="font-size: 18px; color: var(--text-light);">此功能模块正在开发中，敬请期待...</p>
+                            <p style="margin-top: 16px; color: var(--dark-gray);">您可以通过左侧菜单导航到其他可用功能。</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- 通知区域 -->
+    <div class="notification-area" id="notificationArea"></div>
+    
+    <!-- 模态框 - 用户管理 -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="userModalTitle">新增用户</h3>
+                <button class="modal-close" onclick="closeUserModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="userForm">
+                <div class="form-row">
+                    <div class="form-col">
+                        <label class="form-label">用户名 <span style="color: var(--danger-color);">*</span></label>
+                        <input type="text" class="form-input" id="modalUsername" required>
+                    </div>
+                    <div class="form-col">
+                        <label class="form-label">姓名 <span style="color: var(--danger-color);">*</span></label>
+                        <input type="text" class="form-input" id="modalName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label class="form-label">密码 <span style="color: var(--danger-color);">*</span></label>
+                        <input type="password" class="form-input" id="modalPassword" required>
+                    </div>
+                    <div class="form-col">
+                        <label class="form-label">角色 <span style="color: var(--danger-color);">*</span></label>
+                        <select class="form-input" id="modalRole" required>
+                            <option value="operator">操作员</option>
+                            <option value="finance">财务</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveUser()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== 系统数据存储 ====================
+        const systemData = {
+            currentUser: null,
+            users: [
+                { id: 1, username: 'admin', password: '123456', name: '管理员', role: 'admin', avatar: 'A', status: 'active', lastLogin: '2026-02-23 09:30:00' },
+                { id: 2, username: 'user', password: '123456', name: '张三', role: 'operator', avatar: '张', status: 'active', lastLogin: '2026-02-23 08:15:00' },
+                { id: 3, username: 'finance', password: '123456', name: '李四', role: 'finance', avatar: '李', status: 'active', lastLogin: '2026-02-23 09:00:00' },
+                { id: 4, username: 'wangwu', password: '123456', name: '王五', role: 'operator', avatar: '王', status: 'active', lastLogin: '2026-02-22 18:45:00' }
+            ],
+            recentBusiness: [],
+            businessList: [],
+            hsCodes: [],
+            costs: [],
+            invoices: [],
+            receivables: [],
+            payables: [],
+            writeoffs: [],
+            logs: [],
+            currentPage: 1,
+            pageSize: 5
+        };
+        
+        // ==================== DOM元素 ====================
+        const loginPage = document.getElementById('loginPage');
+        const systemContainer = document.getElementById('systemContainer');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const loginSuccess = document.getElementById('loginSuccess');
+        const loginButton = document.getElementById('loginButton');
+        const loginButtonText = document.getElementById('loginButtonText');
+        const loginButtonSpinner = document.getElementById('loginButtonSpinner');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const currentDate = document.getElementById('currentDate');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const contentArea = document.getElementById('contentArea');
+        const recentBusinessTable = document.getElementById('recentBusinessTable');
+        const hsCodeTable = document.getElementById('hsCodeTable');
+        const notificationArea = document.getElementById('notificationArea');
+        const businessListTable = document.getElementById('businessListTable');
+        const costListTable = document.getElementById('costListTable');
+        const userListTable = document.getElementById('userListTable');
+        const logListTable = document.getElementById('logListTable');
+        const pagination = document.getElementById('pagination');
+        const userModal = document.getElementById('userModal');
+
+        // 财务管理相关DOM元素
+        const invoiceListTable = document.getElementById('invoiceListTable');
+        const receivableListTable = document.getElementById('receivableListTable');
+        const payableListTable = document.getElementById('payableListTable');
+        const receivableWriteoffTable = document.getElementById('receivableWriteoffTable');
+        const payableWriteoffTable = document.getElementById('payableWriteoffTable');
+        const writeoffHistoryTable = document.getElementById('writeoffHistoryTable');
+
+        // ==================== Chart.js 图表 ====================
+        let businessChart = null;
+        let revenueChart = null;
+        let expenseChart = null;
+        let receivablePayableChart = null;
+        
+        function initBusinessChart() {
+            const ctx = document.getElementById('businessChart');
+            if (!ctx) return;
+            
+            if (businessChart) {
+                businessChart.destroy();
+            }
+            
+            businessChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1日', '5日', '10日', '15日', '20日', '23日'],
+                    datasets: [{
+                        label: '业务量',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: '600'
+                                },
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+        
+        // ==================== 页面切换函数 ====================
+        function showPage(pageId, pageTitle = '') {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+                
+                if (pageId === 'otherPages' && pageTitle) {
+                    document.getElementById('otherPageTitle').textContent = pageTitle;
+                }
+                
+                // 页面加载时执行特定初始化
+                if (pageId === 'dashboardPage') {
+                    setTimeout(() => initBusinessChart(), 100);
+                }
+                if (pageId === 'seaExportListPage') {
+                    initBusinessListTable();
+                    initPagination();
+                }
+                if (pageId === 'financeCostPage') {
+                    initCostTable();
+                    initCostBusinessSelect();
+                }
+                if (pageId === 'financeInvoicePage') {
+                    initInvoiceTable();
+                    initInvoiceBusinessSelect();
+                }
+                if (pageId === 'financeReceivablesPage') {
+                    initReceivableTable();
+                    initReceivableBusinessSelect();
+                }
+                if (pageId === 'financePayablesPage') {
+                    initPayableTable();
+                    initPayableBusinessSelect();
+                }
+                if (pageId === 'financeWriteoffPage') {
+                    initReceivableWriteoffTable();
+                    initPayableWriteoffTable();
+                    initWriteoffHistoryTable();
+                }
+                if (pageId === 'financeReportPage') {
+                    setTimeout(() => {
+                        initRevenueChart();
+                        initExpenseChart();
+                        initReceivablePayableChart();
+                    }, 100);
+                }
+                if (pageId === 'systemUserPage') {
+                    initUserListTable();
+                }
+                if (pageId === 'systemLogPage') {
+                    initLogListTable();
+                }
+            }
+        }
+        
+        // ==================== 通知系统 ====================
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            
+            let iconClass = 'fas fa-info-circle';
+            if (type === 'success') iconClass = 'fas fa-check-circle';
+            if (type === 'error') iconClass = 'fas fa-exclamation-circle';
+            
+            notification.innerHTML = `
+                <div class="notification-icon">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 600; color: var(--text-color);">${message}</div>
+                    <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+            
+            notificationArea.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 400);
+            }, 5000);
+        }
+        
+        // ==================== 日期初始化 ====================
+        function initDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            currentDate.innerHTML = `<i class="far fa-calendar-alt"></i> ${now.toLocaleDateString('zh-CN', options)}`;
+        }
+        
+        // ==================== 最近业务表格 ====================
+        function initRecentBusinessTable() {
+            let tableHtml = '';
+            systemData.recentBusiness.forEach(business => {
+                let statusClass = 'status-draft';
+                if (business.status === '已提交') statusClass = 'status-submitted';
+                if (business.status === '已订舱') statusClass = 'status-booked';
+                if (business.status === '已完成') statusClass = 'status-completed';
+                if (business.status === '报关中') statusClass = 'status-submitted';
+                
+                tableHtml += `
+                    <tr>
+                        <td><strong>${business.businessNo}</strong></td>
+                        <td>${business.client}</td>
+                        <td>${business.pol}</td>
+                        <td>${business.pod}</td>
+                        <td>${business.vessel}</td>
+                        <td><span class="status-badge ${statusClass}">${business.status}</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="viewBusiness('${business.businessNo}')">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editBusiness('${business.businessNo}')">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            recentBusinessTable.innerHTML = tableHtml;
+        }
+        
+        // ==================== 业务列表相关函数 ====================
+        function initBusinessListTable() {
+            let tableHtml = '';
+            systemData.businessList.forEach(business => {
+                let statusClass = 'status-draft';
+                if (business.status === '已提交') statusClass = 'status-submitted';
+                if (business.status === '已订舱') statusClass = 'status-booked';
+                if (business.status === '已完成') statusClass = 'status-completed';
+                if (business.status === '报关中') statusClass = 'status-submitted';
+                
+                tableHtml += `
+                    <tr>
+                        <td><strong>${business.businessNo}</strong></td>
+                        <td>${business.client}</td>
+                        <td>${business.pol}</td>
+                        <td>${business.pod}</td>
+                        <td>${business.vessel}</td>
+                        <td>${business.etd}</td>
+                        <td><span class="status-badge ${statusClass}">${business.status}</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="viewBusiness('${business.businessNo}')">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editBusiness('${business.businessNo}')">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="deleteBusiness('${business.businessNo}')">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            businessListTable.innerHTML = tableHtml;
+        }
+        
+        function searchBusinessList() {
+            const searchTerm = document.getElementById('listSearchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const polFilter = document.getElementById('polFilter').value;
+            
+            let filteredList = systemData.businessList;
+            
+            if (searchTerm) {
+                filteredList = filteredList.filter(business => 
+                    business.businessNo.toLowerCase().includes(searchTerm) || 
+                    business.client.toLowerCase().includes(searchTerm) ||
+                    business.vessel.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (statusFilter) {
+                filteredList = filteredList.filter(business => business.status === statusFilter);
+            }
+            
+            if (polFilter) {
+                filteredList = filteredList.filter(business => business.pol === polFilter);
+            }
+            
+            let tableHtml = '';
+            filteredList.forEach(business => {
+                let statusClass = 'status-draft';
+                if (business.status === '已提交') statusClass = 'status-submitted';
+                if (business.status === '已订舱') statusClass = 'status-booked';
+                if (business.status === '已完成') statusClass = 'status-completed';
+                if (business.status === '报关中') statusClass = 'status-submitted';
+                
+                tableHtml += `
+                    <tr>
+                        <td><strong>${business.businessNo}</strong></td>
+                        <td>${business.client}</td>
+                        <td>${business.pol}</td>
+                        <td>${business.pod}</td>
+                        <td>${business.vessel}</td>
+                        <td>${business.etd}</td>
+                        <td><span class="status-badge ${statusClass}">${business.status}</span></td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="viewBusiness('${business.businessNo}')">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editBusiness('${business.businessNo}')">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="deleteBusiness('${business.businessNo}')">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            if (filteredList.length === 0) {
+                tableHtml = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-light);">
+                            <i class="fas fa-search" style="font-size: 40px; margin-bottom: 16px; display: block;"></i>
+                            未找到匹配的业务记录
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            businessListTable.innerHTML = tableHtml;
+        }
+        
+        function resetBusinessListSearch() {
+            document.getElementById('listSearchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('polFilter').value = '';
+            initBusinessListTable();
+            showNotification('搜索条件已重置', 'info');
+        }
+        
+        function initPagination() {
+            const totalPages = Math.ceil(systemData.businessList.length / systemData.pageSize);
+            let html = `
+                <button onclick="changePage(1)" ${systemData.currentPage === 1 ? 'disabled' : ''}>
+                    <i class="fas fa-angle-double-left"></i>
+                </button>
+                <button onclick="changePage(${systemData.currentPage - 1})" ${systemData.currentPage === 1 ? 'disabled' : ''}>
+                    <i class="fas fa-angle-left"></i>
+                </button>
+            `;
+            
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <button onclick="changePage(${i})" class="${systemData.currentPage === i ? 'active' : ''}">${i}</button>
+                `;
+            }
+            
+            html += `
+                <button onclick="changePage(${systemData.currentPage + 1})" ${systemData.currentPage === totalPages ? 'disabled' : ''}>
+                    <i class="fas fa-angle-right"></i>
+                </button>
+                <button onclick="changePage(${totalPages})" ${systemData.currentPage === totalPages ? 'disabled' : ''}>
+                    <i class="fas fa-angle-double-right"></i>
+                </button>
+            `;
+            
+            pagination.innerHTML = html;
+        }
+        
+        function changePage(page) {
+            systemData.currentPage = page;
+            initPagination();
+            // 这里可以添加分页逻辑
+        }
+        
+        function viewBusiness(businessNo) {
+            showNotification(`查看业务：${businessNo}`, 'info');
+            // 这里可以添加查看详情逻辑
+        }
+        
+        function editBusiness(businessNo) {
+            showPage('seaExportBookingPage');
+            showNotification(`编辑业务：${businessNo}`, 'info');
+            // 这里可以添加编辑逻辑
+        }
+        
+        function deleteBusiness(businessNo) {
+            if (confirm(`确定要删除业务 ${businessNo} 吗？`)) {
+                systemData.businessList = systemData.businessList.filter(b => b.businessNo !== businessNo);
+                initBusinessListTable();
+                showNotification(`业务 ${businessNo} 已删除`, 'success');
+            }
+        }
+        
+        function showBookingModal() {
+            showPage('seaExportBookingPage');
+        }
+        
+        // ==================== HS编码相关函数 ====================
+        function initHSCodeTable() {
+            let tableHtml = '';
+            systemData.hsCodes.forEach(item => {
+                tableHtml += `
+                    <tr>
+                        <td><strong>${item.code}</strong></td>
+                        <td>${item.desc}</td>
+                        <td>${item.elements}</td>
+                        <td><span style="color: var(--danger-color); font-weight: 600;">${item.importTax}</span></td>
+                        <td><span style="color: var(--success-color); font-weight: 600;">${item.exportTax}</span></td>
+                        <td>${item.regulation}</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="selectHSCode('${item.code}')">
+                                <i class="fas fa-check"></i> 选择
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            hsCodeTable.innerHTML = tableHtml;
+        }
+        
+        function searchHSCodeList() {
+            const searchInput = document.getElementById('hsSearchInput');
+            const categoryFilter = document.getElementById('hsCategoryFilter');
+            const searchTerm = searchInput.value.toLowerCase();
+            const category = categoryFilter.value;
+            
+            let filteredCodes = systemData.hsCodes;
+            
+            if (searchTerm) {
+                filteredCodes = filteredCodes.filter(item => 
+                    item.code.toLowerCase().includes(searchTerm) || 
+                    item.desc.toLowerCase().includes(searchTerm) ||
+                    item.elements.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (category) {
+                filteredCodes = filteredCodes.filter(item => item.code.startsWith(category));
+            }
+            
+            let tableHtml = '';
+            filteredCodes.forEach(item => {
+                tableHtml += `
+                    <tr>
+                        <td><strong>${item.code}</strong></td>
+                        <td>${item.desc}</td>
+                        <td>${item.elements}</td>
+                        <td><span style="color: var(--danger-color); font-weight: 600;">${item.importTax}</span></td>
+                        <td><span style="color: var(--success-color); font-weight: 600;">${item.exportTax}</span></td>
+                        <td>${item.regulation}</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="selectHSCode('${item.code}')">
+                                <i class="fas fa-check"></i> 选择
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            if (filteredCodes.length === 0) {
+                tableHtml = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-light);">
+                            <i class="fas fa-search" style="font-size: 40px; margin-bottom: 16px; display: block;"></i>
+                            未找到匹配的HS编码
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            hsCodeTable.innerHTML = tableHtml;
+        }
+        
+        function resetHSSearch() {
+            document.getElementById('hsSearchInput').value = '';
+            document.getElementById('hsCategoryFilter').value = '';
+            initHSCodeTable();
+            showNotification('搜索条件已重置', 'info');
+        }
+        
+        function selectHSCode(code) {
+            const hsCodeInput = document.getElementById('hsCode');
+            hsCodeInput.value = code;
+            showNotification(`已选择HS编码: ${code}`, 'success');
+            
+            const currentPage = document.querySelector('.page-content[style*="block"]');
+            if (currentPage && currentPage.id !== 'seaExportBookingPage') {
+                showPage('seaExportBookingPage');
+            }
+        }
+        
+        function searchHSCode() {
+            const hsCodeInput = document.getElementById('hsCode');
+            if (!hsCodeInput.value) {
+                showNotification('请输入商品名称或HS编码进行查询', 'info');
+                return;
+            }
+            
+            showPage('hsCodePage');
+            document.getElementById('hsSearchInput').value = hsCodeInput.value;
+            searchHSCodeList();
+        }
+        
+        // ==================== 委托单相关函数 ====================
+        function saveBooking() {
+            const businessNo = document.getElementById('businessNo').value;
+            // 验证必填字段
+            const requiredFields = ['pol', 'pod', 'shipCompany', 'etd', 'shipper', 'cargoDesc', 'packageType', 'totalPackages', 'totalWeight', 'totalVolume', 'containerQty', 'containerType'];
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                if (!element.value) {
+                    isValid = false;
+                    missingFields.push(element.previousElementSibling.textContent.replace(' *', '').replace(' ', ''));
+                }
+            });
+            
+            if (!isValid) {
+                showNotification(`请填写必填字段：${missingFields.join('、')}`, 'error');
+                return;
+            }
+            
+            showNotification(`委托单 ${businessNo} 已保存为草稿`, 'success');
+        }
+        
+        function submitBooking() {
+            const businessNo = document.getElementById('businessNo').value;
+            
+            // 验证必填字段
+            const requiredFields = ['pol', 'pod', 'shipCompany', 'etd', 'shipper', 'cargoDesc', 'packageType', 'totalPackages', 'totalWeight', 'totalVolume', 'containerQty', 'containerType'];
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field);
+                if (!element.value) {
+                    isValid = false;
+                    missingFields.push(element.previousElementSibling.textContent.replace(' *', '').replace(' ', ''));
+                }
+            });
+            
+            if (!isValid) {
+                showNotification(`请填写必填字段：${missingFields.join('、')}`, 'error');
+                return;
+            }
+            
+            // 添加到业务列表
+            const newBusiness = {
+                id: systemData.businessList.length + 1,
+                businessNo: businessNo,
+                client: document.getElementById('shipper').value,
+                pol: document.getElementById('pol').options[document.getElementById('pol').selectedIndex].text,
+                pod: document.getElementById('pod').options[document.getElementById('pod').selectedIndex].text,
+                vessel: document.getElementById('voyage').value || '待定',
+                status: '已提交',
+                etd: document.getElementById('etd').value
+            };
+            
+            systemData.businessList.unshift(newBusiness);
+            systemData.recentBusiness.unshift(newBusiness);
+            
+            showNotification(`委托单 ${businessNo} 已提交审核`, 'success');
+            
+            // 生成新的业务编号
+            const date = new Date();
+            const newNo = `SHSH-${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random()*100).toString().padStart(3, '0')}`;
+            document.getElementById('businessNo').value = newNo;
+        }
+        
+        function copyHistory() {
+            showNotification('打开历史业务选择窗口', 'info');
+        }
+        
+        function resetBookingForm() {
+            if (confirm('确定要重置表单吗？所有未保存的数据将丢失。')) {
+                document.getElementById('bookingForm').reset();
+                const date = new Date();
+                const tomorrow = new Date(date);
+                tomorrow.setDate(tomorrow.getDate() + 5);
+
+                document.getElementById('businessNo').value = `SHSH-${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random()*100).toString().padStart(3, '0')}`;
+                document.getElementById('etd').valueAsDate = new Date();
+                document.getElementById('eta').valueAsDate = tomorrow;
+                showNotification('表单已重置', 'info');
+            }
+        }
+
+        function generateBookingPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const businessNo = document.getElementById('businessNo').value || '待生成';
+            const client = document.getElementById('client').value || '未填写';
+            const goodsName = document.getElementById('goodsName').value || '未填写';
+            const pol = document.getElementById('pol').value || '未填写';
+            const pod = document.getElementById('pod').value || '未填写';
+            const etd = document.getElementById('etd').value || '未填写';
+            const eta = document.getElementById('eta').value || '未填写';
+            const containerType = document.getElementById('containerType').value || '未填写';
+            const containerCount = document.getElementById('containerCount').value || '未填写';
+            const grossWeight = document.getElementById('grossWeight').value || '未填写';
+            const volume = document.getElementById('volume').value || '未填写';
+            const carrier = document.getElementById('carrier').value || '未填写';
+            const remarks = document.getElementById('remarks').value || '无';
+
+            let yPos = 20;
+
+            doc.setFontSize(20);
+            doc.setTextColor(102, 126, 234);
+            doc.text('海运出口委托书', 105, yPos, { align: 'center' });
+            yPos += 15;
+
+            doc.setDrawColor(102, 126, 234);
+            doc.setLineWidth(0.5);
+            doc.line(20, yPos, 190, yPos);
+            yPos += 15;
+
+            doc.setFontSize(14);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`委托编号：${businessNo}`, 25, yPos);
+            yPos += 10;
+
+            doc.setFontSize(12);
+            doc.setTextColor(60, 60, 60);
+            doc.text(`委托单位：${client}`, 25, yPos);
+            yPos += 8;
+
+            doc.text(`起运港：${pol}    目的港：${pod}`, 25, yPos);
+            yPos += 8;
+
+            doc.text(`预计开航：${etd}    预计抵港：${eta}`, 25, yPos);
+            yPos += 8;
+
+            doc.text(`承运人：${carrier}`, 25, yPos);
+            yPos += 8;
+
+            doc.line(25, yPos, 185, yPos);
+            yPos += 12;
+
+            doc.setFontSize(13);
+            doc.setTextColor(102, 126, 234);
+            doc.text('货物信息', 25, yPos);
+            yPos += 8;
+
+            doc.setFontSize(11);
+            doc.setTextColor(60, 60, 60);
+            doc.text(`货物名称：${goodsName}`, 25, yPos);
+            yPos += 8;
+
+            doc.text(`集装箱类型：${containerType}    集装箱数量：${containerCount}`, 25, yPos);
+            yPos += 8;
+
+            doc.text(`毛重：${grossWeight} KG    体积：${volume} CBM`, 25, yPos);
+            yPos += 15;
+
+            doc.line(25, yPos, 185, yPos);
+            yPos += 12;
+
+            doc.setFontSize(13);
+            doc.setTextColor(102, 126, 234);
+            doc.text('备注信息', 25, yPos);
+            yPos += 8;
+
+            doc.setFontSize(11);
+            doc.setTextColor(60, 60, 60);
+            const splitRemarks = doc.splitTextToSize(remarks, 160);
+            doc.text(splitRemarks, 25, yPos);
+            yPos += splitRemarks.length * 6 + 20;
+
+            doc.setDrawColor(102, 126, 234);
+            doc.setLineWidth(0.5);
+            doc.line(20, yPos, 190, yPos);
+            yPos += 15;
+
+            doc.setFontSize(10);
+            doc.setTextColor(128, 128, 128);
+            doc.text('上海申拓达国际物流有限公司', 25, yPos);
+            yPos += 6;
+            doc.text('地址：上海市浦东新区张江高科技园区', 25, yPos);
+            yPos += 6;
+            doc.text('电话：021-5858-8888', 25, yPos);
+            yPos += 6;
+            doc.text('邮箱：service@shentuo-da.com', 25, yPos);
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('zh-CN');
+            doc.text(`打印日期：${dateStr}`, 170, yPos - 18);
+
+            doc.save(`委托书_${businessNo}.pdf`);
+            showNotification('委托书PDF生成成功！', 'success');
+        }
+        
+        // ==================== 财务管理相关函数 ====================
+        function initCostTable() {
+            let tableHtml = '';
+            systemData.costs.forEach((cost, index) => {
+                const currencySymbols = { 'CNY': '¥', 'USD': '$', 'EUR': '€', 'JPY': '¥' };
+                const symbol = currencySymbols[cost.currency] || cost.currency;
+                
+                tableHtml += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${cost.businessNo}</strong></td>
+                        <td>${cost.type}</td>
+                        <td><strong style="color: var(--primary-color);">${symbol} ${cost.amount.toLocaleString('zh-CN', {minimumFractionDigits: 2})}</strong></td>
+                        <td>${cost.currency}</td>
+                        <td>${cost.date}</td>
+                        <td>${cost.provider || '-'}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editCost(${cost.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="deleteCost(${cost.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            costListTable.innerHTML = tableHtml;
+        }
+        
+        function initCostBusinessSelect() {
+            const select = document.getElementById('costBusinessNo');
+            select.innerHTML = '<option value="">请选择业务编号</option>';
+            systemData.businessList.forEach(business => {
+                select.innerHTML += `<option value="${business.businessNo}">${business.businessNo} - ${business.client}</option>`;
+            });
+        }
+        
+        function saveCost() {
+            const businessNo = document.getElementById('costBusinessNo').value;
+            const type = document.getElementById('costType').value;
+            const amount = parseFloat(document.getElementById('costAmount').value);
+            const currency = document.getElementById('costCurrency').value;
+            const date = document.getElementById('costDate').value;
+            
+            if (!businessNo || !type || !amount || !date) {
+                showNotification('请填写所有必填字段', 'error');
+                return;
+            }
+            
+            const newCost = {
+                id: systemData.costs.length + 1,
+                businessNo,
+                type,
+                amount,
+                currency,
+                date,
+                provider: document.getElementById('costProvider').value
+            };
+            
+            systemData.costs.unshift(newCost);
+            initCostTable();
+            resetCostForm();
+            showNotification('费用记录已保存', 'success');
+        }
+        
+        function editCost(id) {
+            showNotification('编辑费用记录', 'info');
+        }
+        
+        function deleteCost(id) {
+            if (confirm('确定要删除此费用记录吗？')) {
+                systemData.costs = systemData.costs.filter(c => c.id !== id);
+                initCostTable();
+                showNotification('费用记录已删除', 'success');
+            }
+        }
+        
+        function resetCostForm() {
+            document.getElementById('costForm').reset();
+        }
+        
+        // ==================== 用户管理相关函数 ====================
+        function initUserListTable() {
+            let tableHtml = '';
+            systemData.users.forEach(user => {
+                const roleNames = { 'admin': '管理员', 'operator': '操作员', 'finance': '财务' };
+                const roleBadgeColors = { 'admin': 'status-completed', 'operator': 'status-submitted', 'finance': 'status-booked' };
+                
+                tableHtml += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td><strong>${user.username}</strong></td>
+                        <td>${user.name}</td>
+                        <td><span class="status-badge ${roleBadgeColors[user.role]}">${roleNames[user.role]}</span></td>
+                        <td>
+                            <span style="color: ${user.status === 'active' ? 'var(--success-color);' : 'var(--danger-color);'} font-weight: 600;">
+                                <i class="fas fa-circle" style="font-size: 8px;"></i> ${user.status === 'active' ? '正常' : '停用'}
+                            </span>
+                        </td>
+                        <td>${user.lastLogin || '-'}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="editUser(${user.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="deleteUser(${user.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            userListTable.innerHTML = tableHtml;
+        }
+        
+        function showUserModal() {
+            userModal.classList.add('show');
+            document.getElementById('userModalTitle').textContent = '新增用户';
+            document.getElementById('userForm').reset();
+        }
+        
+        function closeUserModal() {
+            userModal.classList.remove('show');
+        }
+        
+        function saveUser() {
+            const username = document.getElementById('modalUsername').value;
+            const name = document.getElementById('modalName').value;
+            const password = document.getElementById('modalPassword').value;
+            const role = document.getElementById('modalRole').value;
+            
+            if (!username || !name || !password) {
+                showNotification('请填写所有必填字段', 'error');
+                return;
+            }
+            
+            const newUser = {
+                id: systemData.users.length + 1,
+                username,
+                name,
+                password,
+                role,
+                avatar: name.charAt(0),
+                status: 'active',
+                lastLogin: null
+            };
+            
+            systemData.users.push(newUser);
+            initUserListTable();
+            closeUserModal();
+            showNotification('用户已添加', 'success');
+        }
+        
+        function editUser(id) {
+            showNotification('编辑用户', 'info');
+        }
+        
+        function deleteUser(id) {
+            if (confirm('确定要删除此用户吗？')) {
+                systemData.users = systemData.users.filter(u => u.id !== id);
+                initUserListTable();
+                showNotification('用户已删除', 'success');
+            }
+        }
+        
+        // ==================== 系统日志相关函数 ====================
+        function initLogListTable() {
+            let tableHtml = '';
+            systemData.logs.forEach((log, index) => {
+                const typeBadgeColors = { '登录': 'status-completed', '操作': 'status-submitted', '系统': 'status-booked' };
+                
+                tableHtml += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${log.time}</td>
+                        <td><strong>${log.user}</strong></td>
+                        <td><span class="status-badge ${typeBadgeColors[log.type]}">${log.type}</span></td>
+                        <td>${log.content}</td>
+                        <td>${log.ip}</td>
+                    </tr>
+                `;
+            });
+            
+            logListTable.innerHTML = tableHtml;
+        }
+        
+        function searchLogs() {
+            const searchTerm = document.getElementById('logSearchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('logTypeFilter').value;
+            const dateFilter = document.getElementById('logDateFilter').value;
+            
+            let filteredLogs = systemData.logs;
+            
+            if (searchTerm) {
+                filteredLogs = filteredLogs.filter(log => 
+                    log.user.toLowerCase().includes(searchTerm) || 
+                    log.content.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (typeFilter) {
+                filteredLogs = filteredLogs.filter(log => log.type === typeFilter);
+            }
+            
+            if (dateFilter) {
+                filteredLogs = filteredLogs.filter(log => log.time.startsWith(dateFilter));
+            }
+            
+            let tableHtml = '';
+            filteredLogs.forEach((log, index) => {
+                const typeBadgeColors = { '登录': 'status-completed', '操作': 'status-submitted', '系统': 'status-booked' };
+                
+                tableHtml += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${log.time}</td>
+                        <td><strong>${log.user}</strong></td>
+                        <td><span class="status-badge ${typeBadgeColors[log.type]}">${log.type}</span></td>
+                        <td>${log.content}</td>
+                        <td>${log.ip}</td>
+                    </tr>
+                `;
+            });
+            
+            if (filteredLogs.length === 0) {
+                tableHtml = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-light);">
+                            <i class="fas fa-search" style="font-size: 40px; margin-bottom: 16px; display: block;"></i>
+                            未找到匹配的日志记录
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            logListTable.innerHTML = tableHtml;
+        }
+        
+        function resetLogSearch() {
+            document.getElementById('logSearchInput').value = '';
+            document.getElementById('logTypeFilter').value = '';
+            document.getElementById('logDateFilter').value = '';
+            initLogListTable();
+            showNotification('搜索条件已重置', 'info');
+        }
+        
+        // ==================== 待办事项处理 ====================
+        function handleTodo(taskType) {
+            showNotification(`正在处理：${taskType}`, 'info');
+        }
+        
+        // ==================== 登录处理 ====================
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            loginError.style.display = 'none';
+            loginSuccess.style.display = 'none';
+            
+            loginButton.disabled = true;
+            loginButtonText.style.display = 'none';
+            loginButtonSpinner.style.display = 'inline';
+            
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            const user = systemData.users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                systemData.currentUser = user;
+                
+                loginSuccess.style.display = 'block';
+                loginSuccess.innerHTML = `<i class="fas fa-check-circle"></i> 登录成功！欢迎 ${user.name}，正在跳转系统...`;
+                
+                // 添加登录日志
+                const newLog = {
+                    id: systemData.logs.length + 1,
+                    time: new Date().toLocaleString('zh-CN'),
+                    user: user.username,
+                    type: '登录',
+                    content: '用户登录系统',
+                    ip: '192.168.1.100'
+                };
+                systemData.logs.unshift(newLog);
+                
+                setTimeout(() => {
+                    loginPage.style.display = 'none';
+                    systemContainer.style.display = 'flex';
+                    
+                    userAvatar.textContent = user.avatar;
+                    userName.textContent = user.name;
+                    
+                    initDate();
+                    initRecentBusinessTable();
+                    initHSCodeTable();
+                    
+                    showNotification(`欢迎回来，${user.name}！`, 'success');
+                    
+                    loginButton.disabled = false;
+                    loginButtonText.style.display = 'inline';
+                    loginButtonSpinner.style.display = 'none';
+                }, 1200);
+                
+            } else {
+                loginError.style.display = 'block';
+                loginError.innerHTML = `<i class="fas fa-exclamation-circle"></i> 用户名或密码错误！请使用演示账号登录。`;
+                
+                loginButton.disabled = false;
+                loginButtonText.style.display = 'inline';
+                loginButtonSpinner.style.display = 'none';
+                
+                document.getElementById('password').value = '';
+            }
+        });
+        
+        // ==================== 退出登录 ====================
+        logoutBtn.addEventListener('click', function() {
+            if (confirm('确定要退出登录吗？')) {
+                systemData.currentUser = null;
+                systemContainer.style.display = 'none';
+                loginPage.style.display = 'flex';
+                loginForm.reset();
+                showNotification('您已成功退出登录', 'info');
+            }
+        });
+        
+        // ==================== 侧边栏菜单点击事件 ====================
+        sidebarMenu.addEventListener('mouseover', function(e) {
+            const menuItem = e.target.closest('.menu-item');
+            if (!menuItem) return;
+
+            const submenuId = menuItem.getAttribute('data-page') + 'Submenu';
+            const submenu = document.getElementById(submenuId);
+
+            if (submenu) {
+                document.querySelectorAll('.submenu').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+                submenu.classList.add('show');
+            }
+        });
+
+        sidebarMenu.addEventListener('click', function(e) {
+            const menuItem = e.target.closest('.menu-item');
+            if (!menuItem) return;
+
+            const submenuId = menuItem.getAttribute('data-page') + 'Submenu';
+            const submenu = document.getElementById(submenuId);
+
+            if (!submenu) {
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                menuItem.classList.add('active');
+
+                const pageId = menuItem.getAttribute('data-page') + 'Page';
+
+                if (document.getElementById(pageId)) {
+                    showPage(pageId);
+                } else {
+                    showPage('otherPages', menuItem.querySelector('.menu-text').textContent);
+                }
+            }
+        });
+        
+        // ==================== 子菜单项点击事件 ====================
+        sidebarMenu.addEventListener('click', function(e) {
+            const submenuItem = e.target.closest('.submenu-item');
+            if (!submenuItem) return;
+
+            document.querySelectorAll('.submenu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            submenuItem.classList.add('active');
+
+            const pageId = submenuItem.getAttribute('data-page') + 'Page';
+
+            if (document.getElementById(pageId)) {
+                showPage(pageId);
+            } else {
+                showPage('otherPages', submenuItem.textContent);
+            }
+
+            // 关闭所有子菜单
+            document.querySelectorAll('.submenu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        });
+        
+        // ==================== 初始化 ====================
+        loginPage.style.display = 'flex';
+        systemContainer.style.display = 'none';
+        
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 5);
+        
+        const etdInput = document.getElementById('etd');
+        const etaInput = document.getElementById('eta');
+        const costDateInput = document.getElementById('costDate');
+        
+        if (etdInput) etdInput.valueAsDate = new Date();
+        if (etaInput) etaInput.valueAsDate = tomorrow;
+        if (costDateInput) costDateInput.valueAsDate = new Date();
+        
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+        
+        document.getElementById('username').focus();
+
+        // 点击页面其他地方关闭子菜单
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.sidebar')) {
+                document.querySelectorAll('.submenu').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+
+        // 点击模态框外部关闭
+        userModal.addEventListener('click', function(e) {
+            if (e.target === userModal) {
+                closeUserModal();
+            }
+        });
+    </script>
+</body>
+</html>
